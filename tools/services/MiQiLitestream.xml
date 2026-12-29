@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SQLite 持续增量备份：Litestream 把三个 WAL 库实时推到 tools\litestream\replica -->
+<service>
+  <id>MiQiLitestream</id>
+  <name>米奇妙妙屋-数据库备份</name>
+  <description>Litestream 持续备份 quotes.db / invoice.db / app.sqlite3 到本地 replica 目录</description>
+  <executable>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\litestream\bin\litestream.exe</executable>
+  <arguments>replicate -config "c:\Users\Administrator\Desktop\米奇妙妙屋\tools\litestream\litestream.yml" -log-level info</arguments>
+  <workingdirectory>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\litestream</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\litestream</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

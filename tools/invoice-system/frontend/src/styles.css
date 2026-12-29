@@ -1,0 +1,1087 @@
+/* ─────────────────────────────────────────────────────────────
+   发票管理系统样式
+   两套风格与米奇妙妙屋保持一致：
+     classic（默认）浅色，圆角 16px，主色 #0071e3
+     rog        纯黑底 + #B20012 红，直角、无阴影
+   主题通过 <html data-theme="rog"> 切换，由 theme.js 同步主站。
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  --bg: #f5f5f7;
+  --panel: #ffffff;
+  --panel-2: #fbfbfd;
+  --ink: #1d1d1f;
+  --ink-2: #3a3a3c;
+  --muted: #86868b;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: #e8e8ed;
+  --brand: #0071e3;
+  --brand-dark: #0062c4;
+  --brand-soft: rgba(0, 113, 227, 0.08);
+  --ok: #1d8a4b;
+  --warn: #b25000;
+  --bad: #d70015;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -18px rgba(0, 0, 0, 0.28);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+
+[data-theme="rog"] {
+  --bg: #000000;
+  --panel: #0d0d0f;
+  --panel-2: #141416;
+  --ink: #e8e9ec;
+  --ink-2: #c3c7cd;
+  --muted: #9aa0a7;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --brand: #b20012;
+  --brand-dark: #d6001f;
+  --brand-soft: rgba(178, 0, 18, 0.16);
+  --ok: #5fe3a1;
+  --warn: #ffc266;
+  --bad: #ff7a7a;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+}
+
+/* ROG 风格顶部那道红色光条，和主站内嵌页保持一致 */
+[data-theme="rog"] html::after,
+[data-theme="rog"] body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  background: linear-gradient(90deg, #6d0008, #b20012 32%, #ff3350 50%, #b20012 68%, #6d0008);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* ── 统一处理「弹窗导致的页面抽动」─────────────────────────────
+   Element Plus 的对话框/确认框/抽屉打开时会锁滚动：给 body 加 overflow:hidden
+   并把宽度改成 calc(100% - 滚动条宽)。滚动条一消失、body 一改宽，表格的
+   ResizeObserver 就会重新算列宽，视觉上就是页面抖一下；关闭时再抖一次。
+   这里让视口滚动条常驻、并抵消这层改写，任何覆盖层（现有的和以后新增的）
+   都不会再牵动页面布局。 */
+html {
+  overflow-y: scroll;
+}
+body.el-popup-parent--hidden {
+  overflow-y: auto !important;
+  width: auto !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 10px;
+}
+[data-theme="rog"] ::-webkit-scrollbar-thumb {
+  background: rgba(178, 0, 18, 0.55);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── 顶部区域 ───────────────────────────────────────────── */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.app-head__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.app-logo {
+  width: 30px;
+  height: 30px;
+  color: var(--brand);
+  flex: none;
+}
+.app-head__title h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.app-head__title p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* 页签分段控件：与主站「库存曲线」的按分类/按物料一致（灰底 + 白色滑块） */
+.app-tabs {
+  position: relative;
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.045);
+  border-radius: 12px;
+}
+[data-theme="rog"] .app-tabs {
+  background: rgba(255, 255, 255, 0.06);
+}
+.app-seg-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: calc(100% - 8px);
+  background: #fff;
+  border-radius: 9px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  /* 动画由 Web Animations API 驱动（见 App.vue），这里不放 transition，避免双重动画 */
+  will-change: transform;
+  pointer-events: none;
+}
+[data-theme="rog"] .app-seg-thumb {
+  background: #232327;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.app-tab {
+  position: relative;
+  z-index: 1;
+  padding: 8px 18px;
+  border-radius: 9px;
+  font-size: 14px;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.18s ease;
+}
+.pdf-open {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--brand);
+  cursor: pointer;
+}
+.pdf-open:hover {
+  text-decoration: underline;
+}
+.app-tab:hover {
+  color: var(--ink);
+}
+.app-tab.is-active {
+  color: var(--ink);
+}
+
+/* 右上角「使用说明」按钮：替代之前的用户信息区，钉在 header 右侧 */
+.app-help {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 980px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.app-help:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+/* 使用说明 Dialog 内部排版 */
+.help-body section {
+  margin-bottom: 18px;
+}
+.help-body section:last-child {
+  margin-bottom: 0;
+}
+.help-body h3 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.help-body ol,
+.help-body ul {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.help-body li {
+  margin: 0;
+}
+.help-body p {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.help-body code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.help-body kbd {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.help-body .tag {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.help-body .tag-warn { background: rgba(255, 149, 0, 0.12); color: #b36a00; }
+.help-body .tag-info  { background: rgba(0, 113, 227, 0.10); color: var(--brand); }
+.help-body .tag-ok    { background: rgba(52, 199, 89, 0.12); color: #1a7f37; }
+.help-body .tag-danger { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+
+.app-main {
+  flex: 1;
+  padding: 16px 10px 40px;
+  min-width: 0;
+}
+/* 页签切换：内容轻微淡入，与滑块动画同步，表格重排的瞬间不会被看成"卡住" */
+.app-main > * {
+  animation: appFadeIn 0.18s ease-out;
+}
+@keyframes appFadeIn {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+/* ── 通用面板 ───────────────────────────────────────────── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.panel + .panel {
+  margin-top: 14px;
+}
+.panel__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.panel__head .spacer {
+  flex: 1;
+}
+.panel__body {
+  padding: 16px 18px;
+}
+.panel__body--flush {
+  padding: 0;
+}
+
+.page-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.page-desc {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.muted {
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.filters .filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+/* Element 的日期范围选择器默认固定 350px，塞进窄列会把两个输入框压成一条缝：
+   这里让它撑满自己占的网格宽度，并允许内部输入框正常收缩 */
+.filters .el-date-editor {
+  width: 100%;
+}
+.filters .el-date-editor .el-range-input {
+  min-width: 0;
+}
+.filters label {
+  font-size: 12px;
+  color: var(--muted);
+}
+.filters .filter-actions {
+  /* 按钮单独占一整行、右对齐：不再和「价税合计」挤在同一列里，
+     列数变化时位置也稳定，视觉上收在筛选区右下角 */
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: row;          /* 覆盖 .filter-item 的纵向排列，否则两个按钮会上下叠 */
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.toolbar .spacer {
+  flex: 1;
+}
+
+/* ── 上传区 ─────────────────────────────────────────────── */
+.dropzone {
+  margin: 0 0 14px;
+  padding: 34px 20px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  text-align: center;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.dropzone.is-over {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.dropzone__title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+.dropzone__hint {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 16px;
+  line-height: 1.7;
+}
+.dropzone__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.hidden-input {
+  display: none;
+}
+
+/* ── 分类卡片 ───────────────────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+.stat-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+[data-theme="rog"] .stat-card {
+  background: #0d0d0f;
+}
+.stat-card:hover {
+  border-color: var(--brand);
+}
+.stat-card.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+.stat-card__name {
+  font-size: 13px;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stat-card__count {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 6px 0 2px;
+}
+.stat-card__amount {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── 详情页 ─────────────────────────────────────────────── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.pdf-frame {
+  width: 100%;
+  height: min(78vh, 940px);
+  border: none;
+  display: block;
+  background: #fff;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+[data-theme="rog"] .pdf-frame {
+  background: #141416;
+}
+.pdf-hint {
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--line);
+}
+/* 游客不可查看发票原件时占位，保持面板高度不塌 */
+.pdf-locked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--panel-2);
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px 14px;
+}
+.field-grid .field label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.field-grid .field.is-pending label::after {
+  content: "待确认";
+  margin-left: 5px;
+  font-size: 10.5px;
+  color: var(--warn);
+}
+/* 个人抬头的「客户税号」：只读展示「个人发票」，不用输入框 */
+.field-static {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: var(--panel-2);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+}
+[data-theme="rog"] .field-static {
+  border-radius: 0;
+}
+/* 识别文字：关键参数卡片 + 可复制的文档式原文 */
+.ocr-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.ocr-section-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ocr-section-tip {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.ocr-params {
+  margin-bottom: 16px;
+}
+.ocr-param-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ocr-param {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label copy"
+    "value copy";
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+[data-theme="rog"] .ocr-param {
+  border-radius: 0;
+}
+.ocr-param__label {
+  grid-area: label;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ocr-param__value {
+  grid-area: value;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ocr-param__copy,
+.ocr-action,
+.ocr-line__copy {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--brand);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+.ocr-param__copy {
+  grid-area: copy;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+.ocr-param__copy:hover,
+.ocr-action:hover,
+.ocr-line__copy:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+[data-theme="rog"] .ocr-param__copy,
+[data-theme="rog"] .ocr-action,
+[data-theme="rog"] .ocr-line__copy {
+  border-radius: 0;
+}
+.ocr-tabs .el-tabs__header {
+  margin-bottom: 12px;
+}
+.ocr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ocr-meta__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  line-height: 1.4;
+}
+[data-theme="rog"] .ocr-meta__item {
+  border-radius: 0;
+}
+.ocr-meta__actions {
+  display: inline-flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.ocr-action {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+.ocr-doc {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 7px 0;
+  max-height: 52vh;
+  overflow: auto;
+}
+.ocr-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 3px 12px 3px 42px;
+  line-height: 1.7;
+}
+.ocr-line::before {
+  content: attr(data-ln);
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 26px;
+  text-align: right;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  opacity: 0.5;
+  pointer-events: none;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.ocr-line:hover {
+  background: rgba(0, 0, 0, 0.025);
+}
+[data-theme="rog"] .ocr-line:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.ocr-line.is-kw {
+  background: rgba(255, 196, 0, 0.14);
+  box-shadow: inset 2px 0 0 rgba(255, 196, 0, 0.85);
+}
+.ocr-line.is-flash {
+  animation: ocr-flash 1.8s ease-out;
+}
+@keyframes ocr-flash {
+  0% {
+    background: rgba(255, 196, 0, 0.55);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.ocr-txt {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.ocr-line.is-title .ocr-txt {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ocr-line.is-label .ocr-txt {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ocr-line.is-amount .ocr-txt {
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ocr-line.is-danger .ocr-txt {
+  color: var(--bad, #d93025);
+  font-weight: 500;
+}
+.ocr-line__copy {
+  align-self: center;
+  padding: 4px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.ocr-line:hover .ocr-line__copy,
+.ocr-line__copy:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .ocr-line__copy {
+    opacity: 1;
+  }
+}
+.ocr-txt mark {
+  background: rgba(255, 196, 0, 0.45);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+[data-theme="rog"] .ocr-txt mark {
+  background: rgba(255, 196, 0, 0.3);
+}
+.match-panel {
+  margin-bottom: 12px;
+}
+.match-panel__title {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.match-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.match-chip:hover {
+  border-color: currentColor;
+}
+.match-chip__page {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.match-chip__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-theme="rog"] .match-chip {
+  border-radius: 0;
+}
+.kv {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px 12px;
+  font-size: 12.5px;
+}
+.kv dt {
+  color: var(--muted);
+}
+.kv dd {
+  margin: 0;
+  color: var(--ink-2);
+  word-break: break-all;
+}
+
+/* ── 移动端基础适配 ─────────────────────────────────────── */
+@media (max-width: 900px) {
+  .app-head {
+    padding: 14px 14px 10px;
+    gap: 12px;
+  }
+  .app-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .app-main {
+    padding: 12px 12px 32px;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .pdf-frame {
+    height: 62vh;
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 14px;
+  }
+  /* 两列时仍放不下 350px 的日期选择器，退回单列 */
+  .filters .filter-item[style*="span 2"] {
+    grid-column: span 2 !important;
+  }
+  .toolbar {
+    padding: 10px 14px;
+  }
+  .panel__body {
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* 手机端：压缩内边距、按钮尺寸，让工具栏不至于堆成三四行 */
+  .toolbar {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .toolbar .el-button {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .panel__head {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  /* 分页在手机上只保留翻页与页码，并居中 */
+  .el-pagination {
+    justify-content: center;
+    padding: 10px 0 4px;
+  }
+  .dropzone {
+    padding: 24px 14px;
+  }
+  /* 上传按钮竖排满宽，手指好点 */
+  .dropzone__actions {
+    flex-direction: column;
+  }
+  .dropzone__actions .el-button {
+    width: 100%;
+    margin-left: 0;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ocr-param-grid {
+    grid-template-columns: 1fr;
+  }
+  .ocr-doc {
+    max-height: 58vh;
+  }
+  .ocr-line {
+    gap: 6px;
+    padding: 3px 8px 3px 32px;
+  }
+  .ocr-line::before {
+    left: 4px;
+    width: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  /* 单列时占两列会撑出横向滚动，统一退回一列 */
+  .filters .filter-item[style*="span 2"] {
+    grid-column: span 1 !important;
+  }
+  /* 手机上按钮拉满一行，避免右对齐后留下大片空白 */
+  .filters .filter-actions .el-button {
+    flex: 1;
+    margin-left: 0;
+  }
+}
+
+/* ── Element Plus 变量对齐两套风格 ───────────────────────── */
+:root {
+  --el-color-primary: #0071e3;
+  --el-color-primary-light-3: #4a9bf0;
+  --el-color-primary-light-5: #7fb8f5;
+  --el-color-primary-light-7: #b3d4f9;
+  --el-color-primary-light-8: #cce1fb;
+  --el-color-primary-light-9: #e6f0fd;
+  --el-color-primary-dark-2: #0062c4;
+  --el-color-success: #1d8a4b;
+  --el-color-warning: #b25000;
+  --el-color-danger: #d70015;
+  --el-border-radius-base: 10px;
+  --el-border-radius-small: 8px;
+  --el-font-family: var(--font);
+  --el-text-color-primary: #1d1d1f;
+  --el-text-color-regular: #3a3a3c;
+  --el-text-color-secondary: #86868b;
+  --el-border-color: #e8e8ed;
+  --el-border-color-light: #ececf0;
+  --el-border-color-lighter: #f0f0f3;
+  --el-fill-color-blank: #ffffff;
+  --el-bg-color: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+}
+
+[data-theme="rog"] {
+  --el-color-primary: #b20012;
+  --el-color-primary-light-3: #c73246;
+  --el-color-primary-light-5: #d86674;
+  --el-color-primary-light-7: #e899a3;
+  --el-color-primary-light-8: #f0b3ba;
+  --el-color-primary-light-9: #f7d9dd;
+  --el-color-primary-dark-2: #8f000e;
+  --el-color-success: #2fbf71;
+  --el-color-warning: #e8a33d;
+  --el-color-danger: #ff4d4f;
+  --el-border-radius-base: 0px;
+  --el-border-radius-small: 0px;
+  --el-text-color-primary: #e8e9ec;
+  --el-text-color-regular: #c3c7cd;
+  --el-text-color-secondary: #9aa0a7;
+  --el-border-color: rgba(255, 255, 255, 0.14);
+  --el-border-color-light: rgba(255, 255, 255, 0.1);
+  --el-border-color-lighter: rgba(255, 255, 255, 0.08);
+  --el-fill-color-blank: #141416;
+  --el-fill-color-light: rgba(255, 255, 255, 0.06);
+  --el-fill-color-lighter: rgba(255, 255, 255, 0.04);
+  --el-bg-color: #0d0d0f;
+  --el-bg-color-overlay: #141416;
+  --el-mask-color: rgba(0, 0, 0, 0.72);
+  --el-box-shadow-light: none;
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: #141416;
+  --el-table-header-text-color: #c3c7cd;
+  --el-table-border-color: rgba(255, 255, 255, 0.08);
+  --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.05);
+}
+
+/* 表格：经典风格用细线，ROG 去掉阴影 */
+.el-table {
+  --el-table-border-color: var(--line);
+  font-size: 13.5px;
+}
+.el-table th.el-table__cell {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+/* 发票列表：行高加大 + 舒适的列间距 */
+.invoice-list .el-table__body-wrapper .cell {
+  padding: 10px 12px;
+}
+.invoice-list .el-table__header-wrapper .cell {
+  padding: 12px 12px;
+  white-space: nowrap;  /* 表头文字+排序箭头同一行，不换行 */
+}
+/* 客户（购买方）列允许换行，完整显示长公司名 */
+.invoice-list .col-buyer .cell {
+  white-space: normal;
+  line-height: 1.55;
+}
+[data-theme="rog"] .el-table,
+[data-theme="rog"] .el-table tr,
+[data-theme="rog"] .el-table td.el-table__cell,
+[data-theme="rog"] .el-table th.el-table__cell {
+  background-color: transparent;
+}
+/* 分页条与表格之间的留白 */
+.el-pagination {
+  padding: 12px 18px;
+  justify-content: flex-end;
+}
+[data-theme="rog"] .el-pagination {
+  background: transparent;
+}
+.el-button + .el-button {
+  margin-left: 0;
+}
+/* 链接按钮要保持文字链接的样子：补回间距，否则「查看」「下载」会贴成一整块 */
+.el-button.is-link + .el-button.is-link {
+  margin-left: 10px;
+}
+/* ROG 风格取消圆角药丸，改直角按钮 */
+[data-theme="rog"] .el-button,
+[data-theme="rog"] .el-input__wrapper,
+[data-theme="rog"] .el-select__wrapper,
+[data-theme="rog"] .el-textarea__inner,
+[data-theme="rog"] .el-tag {
+  border-radius: 0 !important;
+}
+[data-theme="rog"] .el-button--primary {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+[data-theme="rog"] .el-button--primary:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+/* 文字/链接按钮不能套用上面的品牌色块，否则「查看」「下载」会变成红底红框连成一片 */
+[data-theme="rog"] .el-button.is-link,
+[data-theme="rog"] .el-button.is-text {
+  background: transparent;
+  border-color: transparent;
+}
+[data-theme="rog"] .el-button.is-link:hover,
+[data-theme="rog"] .el-button.is-text:hover {
+  background: transparent;
+  border-color: transparent;
+}
+.el-tag {
+  border-radius: 980px;
+}

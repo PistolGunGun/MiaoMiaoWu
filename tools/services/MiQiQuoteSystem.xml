@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 米奇妙妙屋主站：.NET 服务，监听 8080 -->
+<service>
+  <id>MiQiQuoteSystem</id>
+  <name>米奇妙妙屋-主站(8080)</name>
+  <description>报价/配置/发票主站，.NET 10，监听 http://127.0.0.1:8080</description>
+  <executable>c:\Users\Administrator\Desktop\米奇妙妙屋\publish\QuoteSystem.exe</executable>
+  <workingdirectory>c:\Users\Administrator\Desktop\米奇妙妙屋\publish</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <!-- 崩溃/非正常退出后自动重启：5 秒 -> 15 秒 -> 60 秒，稳定 1 小时后计数清零 -->
+  <onfailure action="restart" delay="5 sec"/>
+  <onfailure action="restart" delay="15 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>c:\Users\Administrator\Desktop\米奇妙妙屋\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

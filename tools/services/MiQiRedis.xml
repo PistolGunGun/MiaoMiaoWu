@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 发票管理的 Redis（仅回环 6390，不落盘）。Celery 与后端都依赖它 -->
+<service>
+  <id>MiQiRedis</id>
+  <name>米奇妙妙屋-Redis(6390)</name>
+  <description>发票管理任务队列用的 Redis，只监听 127.0.0.1:6390</description>
+  <executable>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\tools\redis\Redis-8.12.2-Windows-x64-msys2\redis-server.exe</executable>
+  <workingdirectory>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\tools\redis\Redis-8.12.2-Windows-x64-msys2</workingdirectory>
+  <arguments>--port 6390 --bind 127.0.0.1 --appendonly no --save ""</arguments>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="5 sec"/>
+  <onfailure action="restart" delay="20 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>10 sec</stoptimeout>
+  <logpath>c:\Users\Administrator\Desktop\米奇妙妙屋\logs\services</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

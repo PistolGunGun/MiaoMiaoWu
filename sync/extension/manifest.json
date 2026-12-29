@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "聚水潭采购价库存同步",
+  "version": "1.4.0",
+  "description": "读取当前浏览器中已登录的聚水潭商品页数据，把单件商品的采购价与库存同步到本机报价系统。",
+  "permissions": ["debugger", "tabs", "scripting", "storage"],
+  "host_permissions": [
+    "https://*.erp321.com/*",
+    "http://127.0.0.1:8080/*",
+    "http://localhost:8080/*",
+    "http://127.0.0.1:8099/*",
+    "http://localhost:8099/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://*.erp321.com/*", "http://*.erp321.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "聚水潭采购价/库存同步"
+  }
+}

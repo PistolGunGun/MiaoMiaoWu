@@ -1,0 +1,33 @@
+# 发票管理系统后端依赖（Python 3.11 实测通过）
+# 安装：pip install -r requirements.txt
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+SQLAlchemy>=2.0,<3.0
+# PostgreSQL 驱动（需要切库时手动安装）：pip install "psycopg[binary]"
+
+# PDF 文本提取
+# 注意：pymupdf 2.x 会连带安装 onnxruntime，它要求 protobuf>=4.25，
+# 与 paddlepaddle 2.6 要求的 protobuf<=3.20.2 冲突，所以这里锁 1.24.x。
+pymupdf==1.24.14
+pdfplumber>=0.10
+
+# OCR（PaddleOCR 体积较大，装不上时服务会自动降级为「仅文本层」）
+paddlepaddle==2.6.2
+paddleocr==2.7.3
+# paddle 2.6 在 Windows 上强制 protobuf<=3.20.2；numpy 必须 <2
+protobuf==3.20.2
+numpy==1.26.4
+scipy==1.13.1
+scikit-image==0.22.0
+# cv2 只保留 opencv-python 4.6 一套，不要同时装 opencv-python-headless（会互相覆盖导致 imgaug 报错）
+opencv-python==4.6.0.66
+opencv-contrib-python==4.6.0.66
+pillow>=10.0
+
+# 异步任务
+celery>=5.3
+redis>=5.0
+
+# 导出
+openpyxl>=3.1

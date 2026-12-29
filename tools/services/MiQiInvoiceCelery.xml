@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 发票识别任务队列的 Celery worker（Windows 只能 solo 池） -->
+<service>
+  <id>MiQiInvoiceCelery</id>
+  <name>米奇妙妙屋-发票Worker</name>
+  <description>发票识别任务队列 worker，依赖本机 Redis 6390</description>
+  <executable>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\.venv\Scripts\python.exe</executable>
+  <arguments>-m celery -A app.tasks.celery_app worker --pool=solo --concurrency=1 --loglevel=info</arguments>
+  <workingdirectory>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\backend</workingdirectory>
+  <env name="PYTHONPATH" value="c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\backend" />
+  <env name="PYTHONIOENCODING" value="utf-8" />
+  <env name="HOME" value="C:\Users\Administrator" />
+  <env name="USERPROFILE" value="C:\Users\Administrator" />
+  <depend>MiQiRedis</depend>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\data\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

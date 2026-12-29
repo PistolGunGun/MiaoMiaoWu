@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 飞书群机器人：@机器人 发 PDF/ZIP 直接入发票库（长连接，不需要公网 IP） -->
+<service>
+  <id>MiQiFeishuBot</id>
+  <name>米奇妙妙屋-飞书发票机器人</name>
+  <description>飞书群 @机器人 发发票 PDF/ZIP 自动入库，依赖发票后端 3490</description>
+  <executable>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\.venv\Scripts\python.exe</executable>
+  <arguments>bot.py</arguments>
+  <workingdirectory>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\feishu-invoice-bot</workingdirectory>
+  <env name="PYTHONIOENCODING" value="utf-8" />
+  <env name="HOME" value="C:\Users\Administrator" />
+  <env name="USERPROFILE" value="C:\Users\Administrator" />
+  <depend>MiQiInvoiceApi</depend>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="20 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>c:\Users\Administrator\Desktop\米奇妙妙屋\logs\services</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>3</keepFiles>
+  </log>
+</service>

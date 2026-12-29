@@ -1,0 +1,554 @@
+﻿/* ============================================================
+   米奇妙妙屋 · ROG STRIX 深色电竞主题
+   依据 skill《ROG 风格前端》：黑底 + 白字 + 单一品牌红、
+   全局 0 圆角、无投影（层级靠光效/网格/渐变）、红色填充悬停。
+   只覆盖视觉，不改布局与交互。
+   ============================================================ */
+
+:root[data-theme="rog"] {
+  --bg: #000000;
+  --panel: #0b0b0c;
+  --panel-2: #111113;
+  --ink: #ffffff;
+  --ink-2: #e6e6e9;
+  --muted: #b4b4ba;
+  --line: rgba(255, 255, 255, .16);
+  --line-2: rgba(255, 255, 255, .26);
+  --brand: #B20012;
+  --brand-dark: #d4001a;
+  --brand-soft: rgba(178, 0, 18, .18);
+  --ok: #3ddc84;
+  --ok-soft: rgba(0, 166, 81, .18);
+  --warn: #ffb020;
+  --warn-soft: rgba(255, 176, 32, .16);
+  --bad: #ff4438;
+  --bad-soft: rgba(255, 68, 56, .16);
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+/* ── 底噪：黑底 + 网格纹理 + 顶部红色星芒光晕 ─────────────
+   放在固定定位的伪元素上（不用 background-attachment: fixed），
+   滚动与主题切换都不会触发整屏重绘。 */
+html[data-theme="rog"] { background: #000; }
+html[data-theme="rog"] body { background: transparent; }
+html[data-theme="rog"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(900px 420px at 78% -8%, rgba(178, 0, 18, .28) 0%, transparent 62%),
+    radial-gradient(680px 380px at 8% 4%, rgba(60, 90, 160, .12) 0%, transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+}
+
+/* 切换瞬间关掉全站过渡/动画：避免几百个元素同时跑 color/background transition */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation-duration: .01ms !important;
+  animation-delay: 0ms !important;
+}
+html.theme-switching { cursor: progress; }
+
+/* 全局纪律：直角 + 无投影 */
+html[data-theme="rog"] * { box-shadow: none !important; }
+html[data-theme="rog"] :is(.panel, .sheet-card, .modal, .trend-chart, .trend-picker,
+  .pending-panel, .settings-group, .tut-card, .login-card, .btn, .chip-btn, .badge,
+  .health-chip, .mini-badge, .trend-chip, .trend-card, .chip-x, .icon-btn, .kbd,
+  .topbar, .sidebar, .toast, .switch i, .trend-seg, .trend-seg-thumb, .part-menu,
+  .spec-chip, .date-shortcut) { border-radius: 0 !important; }
+
+/* ── 侧栏 ───────────────────────────────────────────── */
+html[data-theme="rog"] .sidebar {
+  background: #050505;
+  border-right: 1px solid var(--line);
+}
+html[data-theme="rog"] .logo { border-bottom: 1px solid var(--line); }
+html[data-theme="rog"] .logo-text strong { letter-spacing: .06em; }
+html[data-theme="rog"] .logo-text span { color: var(--muted); }
+
+html[data-theme="rog"] .nav-item { color: var(--ink-2); border-left: 2px solid transparent; }
+html[data-theme="rog"] .nav-item:hover { background: rgba(255, 255, 255, .06); }
+html[data-theme="rog"] .nav-item.active {
+  background: linear-gradient(90deg, rgba(178, 0, 18, .22), rgba(178, 0, 18, 0) 72%);
+  border-left-color: var(--brand);
+  color: #fff;
+}
+html[data-theme="rog"] .nav-item.active svg { color: var(--brand); }
+html[data-theme="rog"] .nav-item svg { color: #7c7c80; }
+html[data-theme="rog"] .side-foot { border-top: 1px solid var(--line); }
+
+/* ── 顶栏 ───────────────────────────────────────────── */
+html[data-theme="rog"] .topbar {
+  background: rgba(0, 0, 0, .82);
+  backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+html[data-theme="rog"] .topbar-title h2 {
+  background: linear-gradient(90deg, #fff, #a6a6a6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: 16px;
+}
+
+/* ── 面板 / 卡片 ────────────────────────────────────── */
+html[data-theme="rog"] .panel,
+html[data-theme="rog"] .pending-panel,
+html[data-theme="rog"] .settings-group,
+html[data-theme="rog"] .tut-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+html[data-theme="rog"] .panel-head,
+html[data-theme="rog"] .pending-head { border-bottom: 1px solid var(--line); }
+html[data-theme="rog"] .pending-row:hover,
+html[data-theme="rog"] .pending-cand:hover { background: rgba(255, 255, 255, .05); }
+
+html[data-theme="rog"] .sheet-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color .25s ease;
+}
+html[data-theme="rog"] .sheet-card:hover { border-color: var(--brand); }
+html[data-theme="rog"] .sheet-card table.sheet .rowhead,
+html[data-theme="rog"] .sheet-card table.sheet thead tr:last-child th,
+html[data-theme="rog"] .sheet-card table.sheet tbody td.part-cell,
+html[data-theme="rog"] .sheet-card table.sheet tbody td.part-cell + td { border-color: var(--line); }
+html[data-theme="rog"] .sheet-card:has(.fee-panel.open) > table.sheet:last-child,
+html[data-theme="rog"] .sheet-card .fee-panel.open { border-color: var(--line); }
+
+/* ── 表格 ───────────────────────────────────────────── */
+html[data-theme="rog"] table.data th {
+  background: #0d0d0f;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+html[data-theme="rog"] table.data td { border-bottom: 1px solid rgba(255, 255, 255, .07); }
+html[data-theme="rog"] table.data tbody tr:hover td { background: rgba(178, 0, 18, .10); }
+
+/* ── 表单控件 ───────────────────────────────────────── */
+html[data-theme="rog"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 0;
+}
+html[data-theme="rog"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover { border-color: var(--line-2); }
+html[data-theme="rog"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus { border-color: var(--brand); }
+html[data-theme="rog"] input::placeholder,
+html[data-theme="rog"] textarea::placeholder { color: #6b6b70; }
+html[data-theme="rog"] select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%238f8f93' stroke-width='1.5' stroke-linecap='round'/></svg>");
+}
+html[data-theme="rog"] option { background: #111113; color: #fff; }
+html[data-theme="rog"] input[type="checkbox"] { border-color: rgba(255, 255, 255, .3); border-radius: 0; }
+html[data-theme="rog"] input[type="checkbox"]:hover { border-color: rgba(255, 255, 255, .55); }
+html[data-theme="rog"] input[type="checkbox"]:checked { background: var(--brand); border-color: var(--brand); }
+
+/* ── 按钮：红底直角 + 悬停填充 ──────────────────────── */
+html[data-theme="rog"] .btn {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+html[data-theme="rog"] .btn:hover { background: rgba(255, 255, 255, .12); border-color: var(--line-2); }
+html[data-theme="rog"] .btn.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+html[data-theme="rog"] .btn.primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+html[data-theme="rog"] .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+html[data-theme="rog"] .btn.ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+html[data-theme="rog"] .btn.danger { background: rgba(255, 68, 56, .14); border-color: rgba(255, 68, 56, .4); color: #ff6a60; }
+
+html[data-theme="rog"] .chip-btn {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+html[data-theme="rog"] .chip-btn:hover { background: rgba(255, 255, 255, .12); }
+html[data-theme="rog"] .chip-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* 徽标 / 状态点 */
+html[data-theme="rog"] .badge,
+html[data-theme="rog"] .health-chip,
+html[data-theme="rog"] .mini-badge,
+html[data-theme="rog"] .spec-chip,
+html[data-theme="rog"] .kbd {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+html[data-theme="rog"] .badge.soft { background: var(--brand-soft); color: #ff6a60; border-color: rgba(178, 0, 18, .4); }
+html[data-theme="rog"] .badge.ok { background: var(--ok-soft); color: #35d07f; border-color: rgba(0, 166, 81, .35); }
+html[data-theme="rog"] .badge.warn { background: var(--warn-soft); color: #ffc04d; border-color: rgba(255, 176, 32, .35); }
+html[data-theme="rog"] .badge.bad { background: var(--bad-soft); color: #ff6a60; border-color: rgba(255, 68, 56, .35); }
+
+/* ── 弹窗 / 提示 ────────────────────────────────────── */
+html[data-theme="rog"] .modal-mask { background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); }
+html[data-theme="rog"] .modal {
+  background: #0b0b0c;
+  border: 1px solid var(--line-2);
+}
+html[data-theme="rog"] .modal-head,
+html[data-theme="rog"] .modal-foot { border-color: var(--line); }
+html[data-theme="rog"] .toast { background: rgba(20, 20, 22, .96); border: 1px solid var(--line-2); color: #fff; border-radius: 0; }
+html[data-theme="rog"] .toast.ok { background: rgba(0, 122, 60, .95); border-color: rgba(0, 166, 81, .6); }
+html[data-theme="rog"] .toast.err { background: rgba(150, 0, 16, .96); border-color: rgba(255, 68, 56, .55); }
+
+/* 开关 */
+html[data-theme="rog"] .switch i { background: rgba(255, 255, 255, .18); }
+html[data-theme="rog"] .switch i::after { background: #e6e6e6; border-radius: 0; }
+html[data-theme="rog"] .switch input:checked + i { background: var(--brand); }
+
+/* 滚动条 */
+html[data-theme="rog"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); background-clip: content-box; }
+html[data-theme="rog"] ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .3); background-clip: content-box; }
+
+/* ── 登录页 ─────────────────────────────────────────── */
+html[data-theme="rog"] .login-wrap {
+  background:
+    radial-gradient(760px 420px at 20% 10%, rgba(178, 0, 18, .26) 0%, transparent 62%),
+    radial-gradient(620px 380px at 84% 88%, rgba(60, 90, 160, .14) 0%, transparent 60%),
+    #000;
+}
+html[data-theme="rog"] .login-card {
+  background: rgba(11, 11, 12, .92);
+  border: 1px solid var(--line-2);
+  backdrop-filter: blur(20px);
+}
+html[data-theme="rog"] .login-tip { border-top-color: var(--line); }
+
+/* ── 库存曲线 ───────────────────────────────────────── */
+html[data-theme="rog"] .trend-chart {
+  background: #0b0b0c;
+  border: 1px solid var(--line);
+}
+html[data-theme="rog"] .trend-grid { stroke: rgba(255, 255, 255, .09); }
+html[data-theme="rog"] .trend-axis { stroke: rgba(255, 255, 255, .38); }
+html[data-theme="rog"] .trend-ytick,
+html[data-theme="rog"] .trend-xtick,
+html[data-theme="rog"] .trend-axis-title { fill: var(--muted); }
+html[data-theme="rog"] .trend-label { stroke: rgba(11, 11, 12, .92); }
+html[data-theme="rog"] .trend-tip {
+  background: rgba(20, 20, 22, .97);
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+}
+html[data-theme="rog"] .trend-tip-date { color: var(--muted); }
+html[data-theme="rog"] .trend-tip-row em { color: var(--muted); }
+html[data-theme="rog"] .trend-seg {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line);
+}
+html[data-theme="rog"] .trend-seg-thumb { background: var(--brand); }
+html[data-theme="rog"] .trend-seg button.on { color: #fff; }
+html[data-theme="rog"] .trend-chip {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+html[data-theme="rog"] .trend-chip.off { opacity: .4; }
+html[data-theme="rog"] .trend-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+html[data-theme="rog"] .trend-picker,
+html[data-theme="rog"] .part-menu {
+  background: #0b0b0c;
+  border: 1px solid var(--line-2);
+}
+html[data-theme="rog"] .trend-item:hover,
+html[data-theme="rog"] .part-opt:hover { background: rgba(255, 255, 255, .07); }
+
+/* ── 主题切换按钮（两套主题下都显示） ───────────────── */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 104px;
+  padding: 0 12px;
+  border: 1px solid rgba(0, 0, 0, .14);
+  border-radius: 0;
+  background: #1d1d1f;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  /* 动效对齐站内按钮：底色/文字/描边 .18s ease 平滑过渡，按下 .1s 收一下 */
+  transition:
+    background-color .18s ease,
+    color .18s ease,
+    border-color .18s ease,
+    transform .1s ease;
+}
+.theme-toggle__inner { position: relative; z-index: 1; pointer-events: none; }
+/* 悬停底色层：整块淡入（和 .btn 换底色同一个节奏），不再从左侧扫入 */
+.theme-toggle__fill {
+  position: absolute;
+  inset: 0;
+  background: #B20012;
+  opacity: 0;
+  transition: opacity .18s ease;
+  pointer-events: none;
+}
+.theme-toggle:hover { border-color: #B20012; }
+.theme-toggle:hover .theme-toggle__fill { opacity: 1; }
+.theme-toggle:active { transform: scale(.98); }
+html[data-theme="rog"] .theme-toggle { border-color: rgba(255, 255, 255, .22); background: #000; }
+html[data-theme="rog"] .theme-toggle:hover { border-color: #B20012; }
+.login-theme-toggle { margin: 14px auto 0; }
+/* 侧栏左下角的风格切换：与侧栏同宽，贴近底部 */
+.side-theme-toggle { width: 100%; margin-top: 6px; }
+
+/* ── 主题切换：以按钮为圆心的圆形扩散（View Transition） ── */
+::view-transition-group(root) { animation-duration: 0s; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; will-change: clip-path; }
+::view-transition-old(root) { z-index: 1; }
+
+/* ── 标题语言：面板/弹窗标题大写 + 左侧品牌红标记 ───── */
+html[data-theme="rog"] :is(.panel-head h3, .modal-head h3, .cfg-title) {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+html[data-theme="rog"] .panel-head h3 { position: relative; padding-left: 11px; }
+html[data-theme="rog"] .panel-head h3::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 3px;
+  background: var(--brand);
+}
+
+/* ── 深度兜底：清掉基础样式里的浅色实底（表格/输入/小卡片） ── */
+html[data-theme="rog"] :is(table.sheet, table.sheet th, table.sheet td,
+  table.data td, .sheet-card,
+  .sheet-card table.sheet thead th, .sheet-card table.sheet .rowhead,
+  table.sheet tbody > tr > th.rowhead) {
+  background-color: var(--panel) !important;
+  border-color: var(--line) !important;
+}
+html[data-theme="rog"] :is(table.sheet thead th, table.data th) {
+  background-color: #0d0d0f !important;
+  color: var(--muted) !important;
+  border-color: var(--line) !important;
+}
+html[data-theme="rog"] :is(table.sheet .part-input, table.sheet .cell-qty,
+  table.sheet .cell-money, table.sheet .cell-price, .cfg-name) {
+  background-color: transparent !important;
+  color: var(--ink) !important;
+}
+html[data-theme="rog"] :is(table.sheet .part-input, table.sheet .cell-qty,
+  table.sheet .cell-money, table.sheet .cell-price, .cfg-name):hover,
+html[data-theme="rog"] :is(table.sheet .part-input, table.sheet .cell-qty,
+  table.sheet .cell-money, table.sheet .cell-price, .cfg-name):focus {
+  background-color: rgba(255, 255, 255, .08) !important;
+  border-color: var(--line-2) !important;
+}
+html[data-theme="rog"] :is(.btn-mini, .tut-step, .tut-thumb, .spec-chip,
+  .gf-frame, .col-mask-text, .tut-hot .chip-btn) {
+  background-color: rgba(255, 255, 255, .07) !important;
+  border-color: var(--line) !important;
+  color: var(--ink);
+}
+html[data-theme="rog"] select option { background-color: #111113 !important; color: #fff; }
+html[data-theme="rog"] input[type="checkbox"] { background-color: transparent !important; }
+html[data-theme="rog"] .trend-seg button.on { background: transparent !important; }
+html[data-theme="rog"] .brand-mark.logo-img { background: #0b0b0c !important; }
+html[data-theme="rog"] :is(.audit-toolbar select, .date-range-group):hover,
+html[data-theme="rog"] :is(.audit-toolbar select, .date-range-group):focus-within {
+  background-color: rgba(255, 255, 255, .09) !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+   深色可读性提升：小字号、次级文字、表头一律提亮
+   ══════════════════════════════════════════════════════════ */
+
+/* 基础样式里写死的浅灰文字，在纯黑上会糊，逐个替换 */
+html[data-theme="rog"] .nav-item svg { color: #9ea0a6; }
+html[data-theme="rog"] .logo-text span { color: #b0b0b6; }
+html[data-theme="rog"] .logo-text::after { color: rgba(255, 255, 255, .52); }
+html[data-theme="rog"] table.sheet th.sub { color: #cbcbd0; }
+html[data-theme="rog"] table.sheet thead th,
+html[data-theme="rog"] table.data th {
+  color: #d2d2d7 !important;
+  font-weight: 600;
+  letter-spacing: .07em;
+}
+html[data-theme="rog"] :is(.trend-ytick, .trend-xtick, .trend-axis-title) { fill: #b9b9bf; }
+html[data-theme="rog"] :is(.trend-hint, .trend-note, .sheet-hint, .login-tip, .tut-cap, .tut-view-cap, .modal-body .muted) { color: #bcbcc2; }
+html[data-theme="rog"] .btn.ghost { color: #bcbcc2; }
+html[data-theme="rog"] .kbd { color: #d6d6db; border-color: var(--line-2); }
+html[data-theme="rog"] .trend-tip-date,
+html[data-theme="rog"] .trend-tip-row em { color: #bcbcc2; }
+html[data-theme="rog"] :is(input, textarea)::placeholder { color: #97979d; }
+html[data-theme="rog"] select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%23b9b9bf' stroke-width='1.5' stroke-linecap='round'/></svg>");
+}
+html[data-theme="rog"] .trend-chip { color: #e0e0e4; }
+html[data-theme="rog"] .trend-chip.off { opacity: .55; }
+html[data-theme="rog"] .badge { color: #e3e3e7; }
+html[data-theme="rog"] .health-chip { color: #d2d2d7; }
+html[data-theme="rog"] .cell-sub { color: #b0b0b6; }
+html[data-theme="rog"] .lock-tip {
+  background: rgba(255, 176, 32, .18);
+  border-color: rgba(255, 176, 32, .45);
+  color: #ffc75e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle__fill { transition: none; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ROG 官网强化：品牌红条 / 斜切几何 / 角标 / 更强对比
+   ══════════════════════════════════════════════════════════ */
+
+/* 顶部品牌红线（官网顶栏那条红） */
+html[data-theme="rog"] body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 120;
+  pointer-events: none;
+  background: linear-gradient(90deg, #6d0008, #B20012 32%, #ff3350 50%, #B20012 68%, #6d0008);
+}
+
+/* 侧栏：上深下黑 + 右上角红色切光 */
+html[data-theme="rog"] .sidebar {
+  background: linear-gradient(180deg, #08080a 0%, #000 38%);
+  position: relative;
+}
+html[data-theme="rog"] .sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  background: linear-gradient(225deg, rgba(178, 0, 18, .42), transparent 66%);
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+html[data-theme="rog"] .logo-text strong { font-size: 15px; letter-spacing: .1em; text-transform: uppercase; }
+html[data-theme="rog"] .logo-text::after {
+  content: "REPUBLIC OF GAMERS";
+  margin-top: 3px;
+  font-size: 8px;
+  letter-spacing: .22em;
+  color: rgba(255, 255, 255, .28);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* 顶栏：底部红色渐隐线 + 标题前品牌块 */
+html[data-theme="rog"] .topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--brand), rgba(178, 0, 18, .28) 45%, transparent 80%);
+}
+html[data-theme="rog"] .topbar-title h2 { font-size: 17px; font-weight: 700; letter-spacing: .14em; }
+html[data-theme="rog"] .topbar-title h2::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-right: 10px;
+  vertical-align: -2px;
+  background: var(--brand);
+  clip-path: polygon(0 0, 100% 0, 100% 64%, 50% 100%, 0 64%);
+}
+
+/* 导航：选中项斜切成品牌红块 */
+html[data-theme="rog"] .nav-item.active {
+  border-left: 0;
+  background: linear-gradient(90deg, #B20012 0%, rgba(178, 0, 18, .7) 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
+  color: #fff;
+}
+html[data-theme="rog"] .nav-item.active svg { color: #fff; }
+
+/* 面板 / 卡片：右上红角标 + 左下红线 */
+html[data-theme="rog"] :is(.panel, .sheet-card, .trend-card, .tut-card, .login-card) { position: relative; }
+html[data-theme="rog"] :is(.panel, .sheet-card, .trend-card, .tut-card, .login-card)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  z-index: 4;
+  pointer-events: none;
+  border-top: 2px solid var(--brand);
+  border-right: 2px solid var(--brand);
+}
+html[data-theme="rog"] :is(.panel, .sheet-card, .trend-card, .tut-card, .login-card)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 26px;
+  height: 2px;
+  z-index: 4;
+  pointer-events: none;
+  background: var(--brand);
+}
+
+/* 按钮：切角几何 + 红渐变 */
+html[data-theme="rog"] :is(.btn.primary, .btn.danger, .chip-btn.active) {
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+html[data-theme="rog"] .btn.primary:hover {
+  background: linear-gradient(100deg, #d4001a, #B20012);
+}
+html[data-theme="rog"] .theme-toggle {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+/* 表头：斜纹底；滑块：斜切 */
+html[data-theme="rog"] table.sheet thead th {
+  background-image: linear-gradient(135deg, rgba(178, 0, 18, .13), transparent 62%) !important;
+}
+html[data-theme="rog"] .trend-seg-thumb {
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+/* 登录标题与滚动条 */
+html[data-theme="rog"] .login-card h1 { letter-spacing: .16em; text-transform: uppercase; }
+html[data-theme="rog"] ::-webkit-scrollbar-thumb { background: rgba(178, 0, 18, .55); background-clip: content-box; }
+html[data-theme="rog"] ::-webkit-scrollbar-thumb:hover { background: rgba(214, 0, 22, .75); background-clip: content-box; }

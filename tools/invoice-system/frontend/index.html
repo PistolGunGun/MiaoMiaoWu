@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="classic">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <title>发票管理</title>
+    <script>
+      // 首帧前先把主题定下来，避免深色风格下先闪一帧白底。
+      // 主站用 localStorage.qs_theme 记录风格（classic / rog），同源可直接读。
+      try {
+        var t = localStorage.getItem('qs_theme') === 'rog' ? 'rog' : 'classic';
+        document.documentElement.setAttribute('data-theme', t);
+        document.querySelector('meta[name="color-scheme"]').content = t === 'rog' ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

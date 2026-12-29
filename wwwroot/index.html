@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <title>米奇妙妙屋</title>
+  <link rel="icon" href="miao-logo.png" type="image/png" />
+  <link rel="stylesheet" href="styles.css?v=228" />
+  <link rel="stylesheet" href="theme-rog.css?v=3" />
+  <script>
+    /* 尽早应用已保存的界面风格，避免深色主题首屏闪白 */
+    (function () {
+      try {
+        var t = localStorage.getItem('qs_theme');
+        if (t === 'rog') {
+          document.documentElement.setAttribute('data-theme', 'rog');
+          var cs = document.querySelector('meta[name="color-scheme"]');
+          if (cs) cs.setAttribute('content', 'dark');
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', '#000000');
+        }
+      } catch (e) { /* 隐私模式忽略 */ }
+    })();
+  </script>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <img class="brand-mark logo-img" src="miao-logo.png" alt="米奇妙妙屋" />
+    <h1>米奇妙妙屋</h1>
+    <p class="muted">局域网协同 · 配件成本与利润核算</p>
+    <label class="field">
+      <span>账号</span>
+      <input name="username" type="text" autocomplete="username" placeholder="请输入账号" required />
+    </label>
+    <label class="field">
+      <span>密码</span>
+      <input name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+    </label>
+    <div class="login-opts">
+      <label class="checkbox"><input type="checkbox" id="rememberPwd" /> 记住密码</label>
+      <label class="checkbox"><input type="checkbox" id="autoLogin" /> 自动登录</label>
+    </div>
+    <button class="btn primary block" type="submit" id="loginBtn">登 录</button>
+    <div class="login-error" id="loginError"></div>
+    <div class="login-tip">首次使用请用管理员账号登录，登录后请及时修改密码。</div>
+    <button class="theme-toggle login-theme-toggle" type="button" data-theme-toggle
+      title="切换界面风格">
+      <span class="theme-toggle__inner">风格切换</span>
+      <span class="theme-toggle__fill"></span>
+    </button>
+  </form>
+</div>
+
+<div id="appView" class="app" hidden>
+  <aside class="sidebar">
+    <div class="logo">
+      <img class="logo-mark logo-img" src="miao-logo.png" alt="米奇妙妙屋" />
+      <div class="logo-text">
+        <strong id="brandName">米奇妙妙屋</strong>
+        <span>米斯卡莫斯卡米老鼠~</span>
+      </div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="side-foot">
+      <div class="side-health">
+        <span class="health-chip" id="healthChip" title="正在检测服务状态"><i></i><span class="hc-text">检测中…</span></span>
+      </div>
+      <div class="side-user" id="sideUser"></div>
+      <button id="logoutBtn" class="btn ghost sm block">退出登录</button>
+      <button class="theme-toggle side-theme-toggle" type="button" data-theme-toggle
+        title="切换界面风格">
+        <span class="theme-toggle__inner">风格切换</span>
+        <span class="theme-toggle__fill"></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="pageTitle">配置表</h2>
+        <span id="pageSub" class="muted"></span>
+      </div>
+    </header>
+    <main id="main" class="main"></main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root"></div>
+
+<script src="app.js?v=241"></script>
+</body>
+</html>

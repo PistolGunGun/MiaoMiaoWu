@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 发票管理后端：FastAPI / uvicorn，只监听 127.0.0.1:3490，由主站反代 -->
+<service>
+  <id>MiQiInvoiceApi</id>
+  <name>米奇妙妙屋-发票后端(3490)</name>
+  <description>发票识别/统计 FastAPI 服务，只监听 127.0.0.1:3490</description>
+  <executable>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\.venv\Scripts\python.exe</executable>
+  <arguments>-m uvicorn app.main:app --host 127.0.0.1 --port 3490 --no-proxy-headers --log-level info</arguments>
+  <workingdirectory>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\backend</workingdirectory>
+  <env name="PYTHONPATH" value="c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\backend" />
+  <env name="PYTHONIOENCODING" value="utf-8" />
+  <!-- 服务以 LocalSystem 运行，HOME/USERPROFILE 指回管理员目录，
+       否则 PaddleOCR 会去 systemprofile 下找模型缓存，等于重新下载甚至直接失败 -->
+  <env name="HOME" value="C:\Users\Administrator" />
+  <env name="USERPROFILE" value="C:\Users\Administrator" />
+  <depend>MiQiRedis</depend>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="5 sec"/>
+  <onfailure action="restart" delay="15 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <logpath>c:\Users\Administrator\Desktop\米奇妙妙屋\tools\invoice-system\data\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

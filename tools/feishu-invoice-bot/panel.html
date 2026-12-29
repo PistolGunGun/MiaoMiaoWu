@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AI 助手 · 米奇妙妙屋</title>
+  <script>
+    /* 首帧就套用主站保存的风格，避免深色主题下闪白 */
+    (function () {
+      try {
+        if (localStorage.getItem('qs_theme') === 'rog') {
+          document.documentElement.setAttribute('data-theme', 'rog');
+        }
+      } catch (e) { /* 隐私模式忽略 */ }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --panel: #ffffff;
+      --panel-2: #fbfbfd;
+      --ink: #1d1d1f;
+      --ink-2: #424245;
+      --muted: #86868b;
+      --line: rgba(0, 0, 0, .07);
+      --line-2: rgba(0, 0, 0, .12);
+      --brand: #0071e3;
+      --brand-dark: #0062c4;
+      --brand-soft: rgba(0, 113, 227, .08);
+      --ok: #1d8a4b;
+      --ok-soft: rgba(29, 138, 75, .08);
+      --warn: #b25000;
+      --warn-soft: rgba(255, 149, 0, .1);
+      --bad: #d70015;
+      --bad-soft: rgba(215, 0, 21, .07);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 8px 24px -18px rgba(0, 0, 0, .28);
+      --field: #ffffff;
+      --field-line: rgba(0, 0, 0, .1);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+              "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    }
+    :root[data-theme="rog"] {
+      --bg: #000000;
+      --panel: #0b0b0c;
+      --panel-2: #111113;
+      --ink: #ffffff;
+      --ink-2: #e6e6e9;
+      --muted: #b4b4ba;
+      --line: rgba(255, 255, 255, .16);
+      --line-2: rgba(255, 255, 255, .26);
+      --brand: #B20012;
+      --brand-dark: #d4001a;
+      --brand-soft: rgba(178, 0, 18, .18);
+      --ok: #3ddc84;
+      --ok-soft: rgba(0, 166, 81, .18);
+      --warn: #ffb020;
+      --warn-soft: rgba(255, 176, 32, .16);
+      --bad: #ff4438;
+      --bad-soft: rgba(255, 68, 56, .16);
+      --radius: 0px;
+      --radius-sm: 0px;
+      --shadow: none;
+      --field: #141416;
+      --field-line: rgba(255, 255, 255, .18);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+    *, *:focus, *:focus-visible, *:active { outline: none !important; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -.006em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    html[data-theme="rog"] body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 10;
+      pointer-events: none;
+      background: linear-gradient(90deg, #6d0008, #B20012 32%, #ff3350 50%, #B20012 68%, #6d0008);
+    }
+    [hidden] { display: none !important; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, .16);
+      border-radius: 10px;
+      border: 3px solid transparent;
+      background-clip: content-box;
+    }
+    html[data-theme="rog"] ::-webkit-scrollbar-thumb { background-color: rgba(178, 0, 18, .55); }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 26px 22px 56px; }
+    @media (max-width: 860px) { .wrap { padding: 18px 14px 44px; } }
+
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .head h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -.03em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+    .badge.ok { color: var(--ok); background: var(--ok-soft); border-color: transparent; }
+    .badge.ok i { background: var(--ok); }
+    .badge.err { color: var(--bad); background: var(--bad-soft); border-color: transparent; }
+    .badge.err i { background: var(--bad); }
+    html[data-theme="rog"] .badge { border-radius: 0; }
+
+    /* 分段切换 */
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .seg button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      padding: 7px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color .18s ease, color .18s ease;
+    }
+    .seg button.active { background: var(--brand-soft); color: var(--brand); }
+    .seg button:hover:not(.active) { color: var(--ink); }
+    html[data-theme="rog"] .seg,
+    html[data-theme="rog"] .seg button,
+    html[data-theme="rog"] .switch,
+    html[data-theme="rog"] .switch::after,
+    html[data-theme="rog"] .chip,
+    html[data-theme="rog"] .qa-tag { border-radius: 0; }
+    html[data-theme="rog"] .seg button.active { background: var(--brand); color: #fff; }
+
+    .tip {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      line-height: 1.6;
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .card {
+      margin-top: 16px;
+      padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 640px) { .card { padding: 16px; } }
+    .card-title { margin: 0 0 16px; font-size: 15px; font-weight: 650; letter-spacing: -.02em; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .switch-title { font-weight: 650; font-size: 14.5px; }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .hint.ok { color: var(--ok); }
+    .hint.err { color: var(--bad); }
+    .switch-wrap { position: relative; flex: none; display: inline-flex; cursor: pointer; }
+    .switch-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .switch {
+      width: 46px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--line-2);
+      position: relative;
+      transition: background-color .18s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .22);
+      transition: transform .18s ease;
+    }
+    .switch-input:checked + .switch { background: var(--brand); }
+    .switch-input:checked + .switch::after { transform: translateX(18px); }
+    .switch-input:disabled + .switch { opacity: .5; }
+
+    .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    @media (max-width: 760px) { .res-grid { grid-template-columns: 1fr; } }
+    .res-item {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--panel-2);
+      min-width: 0;
+    }
+    .res-name { font-size: 13px; font-weight: 650; margin-bottom: 5px; }
+    .res-ex { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; margin-bottom: 5px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .form-row.three { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 700px) {
+      .form-row, .form-row.three { grid-template-columns: 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; min-width: 0; }
+    .field > label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+    .input {
+      width: 100%;
+      font: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--field);
+      border: 1px solid var(--field-line);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      transition: border-color .16s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .input::placeholder { color: var(--muted); opacity: .75; }
+    .input:hover:not(:disabled) { border-color: var(--line-2); }
+    .input:focus { border-color: var(--brand); }
+    .input:disabled { opacity: .58; cursor: not-allowed; }
+    textarea.input { resize: vertical; min-height: 76px; line-height: 1.6; }
+    select.input {
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 32px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .btn {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 20px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color .16s ease, color .16s ease, border-color .16s ease, opacity .16s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.primary { background: var(--brand); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--brand-dark); }
+    .btn.secondary { background: var(--panel-2); color: var(--ink); border-color: var(--field-line); }
+    .btn.secondary:hover:not(:disabled) { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+    .btn.sm { padding: 6px 14px; font-size: 12.5px; }
+
+    /* 对话记录 */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .toolbar .input { width: auto; }
+    .toolbar .chat-select { flex: 0 1 260px; min-width: 160px; }
+    .toolbar .kw-input { flex: 1 1 220px; min-width: 160px; }
+    .log-summary { margin-top: 12px; }
+    .empty {
+      margin-top: 12px;
+      padding: 42px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--panel);
+      border: 1px dashed var(--line-2);
+      border-radius: var(--radius);
+    }
+    .empty.err { color: var(--bad); border-color: var(--bad); }
+
+    .log {
+      margin-top: 12px;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .log.fail { border-color: color-mix(in srgb, var(--bad) 42%, var(--line)); }
+    .log-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.5;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip.strong { color: var(--ink); font-weight: 600; }
+    .chip.mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11.5px; }
+    html[data-theme="rog"] .chip.mono { color: #ff9a90; }
+    .qa { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .qa-row { display: flex; align-items: flex-start; gap: 10px; }
+    .qa-tag {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .qa-tag.q { background: var(--brand-soft); color: var(--brand); }
+    .qa-tag.a { background: var(--ok-soft); color: var(--ok); }
+    .log.fail .qa-tag.a { background: var(--bad-soft); color: var(--bad); }
+    .qa-text {
+      flex: 1;
+      min-width: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink-2);
+    }
+    .qa-row.q .qa-text, .qa .qa-row:first-child .qa-text { color: var(--ink); font-weight: 600; }
+    .log-error {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bad-soft);
+      color: var(--bad);
+      font-size: 12px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
+    .log-foot {
+      margin-top: 12px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .log-foot code {
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--ink-2);
+    }
+    .copy-btn {
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .copy-btn:hover { text-decoration: underline; }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <h1>AI 助手</h1>
+        <p class="sub">飞书群 @机器人 · DeepSeek 对话 · 配置与对话记录</p>
+      </div>
+      <div class="badges">
+        <span class="badge" id="badgeEnabled"><i></i><span>加载中…</span></span>
+        <span class="badge" id="badgeKey"><i></i><span>…</span></span>
+      </div>
+    </header>
+
+    <div class="seg" id="tabs">
+      <button type="button" data-tab="config" class="active">基础配置</button>
+      <button type="button" data-tab="logs">对话记录</button>
+    </div>
+
+    <div class="tip" id="readonlyTip" hidden>当前账号为只读查看，仅管理员可以修改 AI 助手配置。</div>
+
+    <section id="tabConfig">
+      <div class="card">
+        <div class="switch-row">
+          <div>
+            <div class="switch-title">启用 AI 群对话</div>
+            <div class="hint">开启后，飞书群里 @机器人（或私聊机器人）即可与 DeepSeek 对话；发票 PDF / ZIP 入库、查发票指令不受影响。</div>
+          </div>
+          <label class="switch-wrap">
+            <input type="checkbox" id="fEnabled" class="switch-input" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="switch-row">
+          <div>
+            <div class="switch-title">米奇妙妙屋资源指令</div>
+            <div class="hint">群里 @机器人 即可调用，不依赖上面的 AI 开关和 DeepSeek 密钥；生效群范围同样受下方「可用群白名单」限制。</div>
+          </div>
+          <label class="switch-wrap">
+            <input type="checkbox" id="fResource" class="switch-input" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="res-grid">
+          <div class="res-item">
+            <div class="res-name">配置存图</div>
+            <div class="res-ex">「发配置3出来」<br>「来张C03」「把办公高配的存图发出来」</div>
+            <div class="hint">发送对应配置的存图，版式与网页端一致</div>
+          </div>
+          <div class="res-item">
+            <div class="res-name">库存预警</div>
+            <div class="res-ex">「库存预警」<br>「看看库存不足提醒」「低库存预警」</div>
+            <div class="hint">发送库存不足提醒图（按分类预警值，只看配置表在用的配件）</div>
+          </div>
+          <div class="res-item">
+            <div class="res-name">零库存物料</div>
+            <div class="res-ex">「什么没库存了」<br>「哪些是0库存」「哪些物料没货了」</div>
+            <div class="hint">列出配置表内库存为 0 的物料，并带聚水潭同步提示</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">DeepSeek 模型</h2>
+        <div class="form-row">
+          <div class="field">
+            <label for="fKey">API Key</label>
+            <input id="fKey" class="input" type="password" autocomplete="new-password" placeholder="填写 DeepSeek API Key" />
+            <div class="hint" id="keyHint">加载中…</div>
+          </div>
+          <div class="field">
+            <label for="fModel">模型</label>
+            <input id="fModel" class="input" list="modelList" placeholder="deepseek-chat" />
+            <datalist id="modelList">
+              <option value="deepseek-chat"></option>
+              <option value="deepseek-reasoner"></option>
+            </datalist>
+            <div class="hint">deepseek-chat 响应快；deepseek-reasoner 适合复杂推理但更慢</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fBase">API 地址</label>
+          <input id="fBase" class="input" placeholder="https://api.deepseek.com/v1" />
+          <div class="hint">默认 https://api.deepseek.com/v1，兼容 OpenAI 格式的接口地址</div>
+        </div>
+        <div class="form-row three">
+          <div class="field">
+            <label for="fHistory">上下文轮数</label>
+            <input id="fHistory" class="input" type="number" min="0" max="30" step="1" />
+            <div class="hint">同群最近几轮问答带入上下文，0 = 不记忆</div>
+          </div>
+          <div class="field">
+            <label for="fTemp">温度（0 ~ 1.5）</label>
+            <input id="fTemp" class="input" type="number" min="0" max="1.5" step="0.1" />
+            <div class="hint">越高越发散，日常问答 0.7 合适</div>
+          </div>
+          <div class="field">
+            <label for="fTokens">最大回复长度</label>
+            <input id="fTokens" class="input" type="number" min="64" max="4096" step="64" />
+            <div class="hint">单次回复的 token 上限（64 ~ 4096）</div>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="fPrompt">系统提示词</label>
+          <textarea id="fPrompt" class="input" rows="4"></textarea>
+          <div class="hint">决定机器人的身份、语气与回答边界；留空保存时自动恢复默认提示词。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">群聊范围</h2>
+        <div class="field">
+          <label for="fTrigger">触发方式</label>
+          <select id="fTrigger" class="input">
+            <option value="mention">仅群内 @机器人 触发（推荐，引用/回复机器人消息也算）</option>
+            <option value="all">群内任意消息都触发（慎用）</option>
+          </select>
+          <div class="hint">私聊机器人始终会回复；选「任意消息」时群里每条文字都会交给 AI 回答，容易刷屏。</div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="fChats">可用群白名单</label>
+          <textarea id="fChats" class="input" rows="3" placeholder="每行填一个群 chat_id，留空 = 机器人所在的所有群"></textarea>
+          <div class="hint">留空表示机器人所在的所有群都可用；群的 chat_id 可在「对话记录」里直接复制。</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="saveBtn">保存配置</button>
+        <button type="button" class="btn secondary" id="testBtn">测试连接</button>
+        <span class="hint" id="msg"></span>
+      </div>
+    </section>
+
+    <section id="tabLogs" hidden>
+      <div class="toolbar">
+        <select id="chatFilter" class="input chat-select">
+          <option value="">全部群聊 / 私聊</option>
+        </select>
+        <input id="kwInput" class="input kw-input" placeholder="搜索提问、回复、提问人…" />
+        <button type="button" class="btn secondary" id="refreshBtn">刷新</button>
+      </div>
+      <div class="log-summary hint" id="logSummary">加载中…</div>
+      <div id="logList"></div>
+      <div class="pager" id="pager" hidden>
+        <button type="button" class="btn secondary sm" id="prevBtn">上一页</button>
+        <span class="hint" id="pageInfo"></span>
+        <button type="button" class="btn secondary sm" id="nextBtn">下一页</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+      const state = {
+        cfg: null,
+        me: null,
+        tab: 'config',
+        page: 1,
+        pageSize: 20,
+        total: 0,
+        logsLoaded: false,
+        chatsLoaded: false,
+      };
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+
+      /* ── 主题跟随主站（同源 localStorage + storage 事件） ── */
+      const applyTheme = () => {
+        let rog = false;
+        try { rog = localStorage.getItem('qs_theme') === 'rog'; } catch (e) { /* ignore */ }
+        document.documentElement.setAttribute('data-theme', rog ? 'rog' : 'classic');
+      };
+      applyTheme();
+      window.addEventListener('storage', (e) => { if (e.key === 'qs_theme') applyTheme(); });
+      window.addEventListener('message', (e) => {
+        const d = e && e.data;
+        if (d && d.type === 'qs-theme') {
+          document.documentElement.setAttribute('data-theme', d.theme === 'rog' ? 'rog' : 'classic');
+        }
+      });
+
+      async function api(method, path, body) {
+        const opts = { method, credentials: 'same-origin', headers: {} };
+        if (body !== undefined) {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body);
+        }
+        const res = await fetch(path, opts);
+        let data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (!res.ok) {
+          const detail = data && (data.detail || data.error);
+          throw new Error(typeof detail === 'string' ? detail : `请求失败（${res.status}）`);
+        }
+        return data;
+      }
+
+      const canEdit = () => !!(state.me && state.me.can_edit);
+
+      let msgTimer = null;
+      function showMsg(text, kind) {
+        const el = $('#msg');
+        el.textContent = text || '';
+        el.className = 'hint' + (kind ? ' ' + kind : '');
+        if (msgTimer) clearTimeout(msgTimer);
+        if (text && kind === 'ok') {
+          msgTimer = setTimeout(() => { el.textContent = ''; el.className = 'hint'; }, 6000);
+        }
+      }
+
+      function renderBadges() {
+        const cfg = state.cfg || {};
+        const en = $('#badgeEnabled');
+        en.className = 'badge ' + (cfg.enabled ? 'ok' : '');
+        en.innerHTML = `<i></i><span>${cfg.enabled ? 'AI 对话已启用' : 'AI 对话未启用'}</span>`;
+        const key = $('#badgeKey');
+        key.className = 'badge ' + (cfg.has_key ? 'ok' : 'err');
+        key.innerHTML = `<i></i><span>${cfg.has_key ? '密钥已配置' : '密钥未配置'}</span>`;
+      }
+
+      function renderConfig(payload) {
+        state.cfg = payload.config;
+        state.me = payload.me;
+        const cfg = payload.config;
+        const editable = !!(payload.me && payload.me.can_edit);
+        $('#fEnabled').checked = !!cfg.enabled;
+        $('#fResource').checked = cfg.resource_enabled !== false;
+        $('#fKey').value = '';
+        $('#fKey').placeholder = cfg.has_key ? '留空保持不变' : '填写 DeepSeek API Key';
+        $('#keyHint').textContent = cfg.has_key
+          ? `已保存：${cfg.key_hint || '已配置'}，留空保持不变`
+          : '尚未配置 DeepSeek API Key';
+        $('#fModel').value = cfg.model || '';
+        $('#fBase').value = cfg.api_base || '';
+        $('#fHistory').value = cfg.max_history ?? 8;
+        $('#fTemp').value = cfg.temperature ?? 0.7;
+        $('#fTokens').value = cfg.max_tokens ?? 1024;
+        $('#fPrompt').value = cfg.system_prompt || '';
+        $('#fTrigger').value = cfg.trigger_mode || 'mention';
+        $('#fChats').value = cfg.allowed_chats || '';
+        $('#readonlyTip').hidden = editable;
+        $$('#tabConfig input, #tabConfig select, #tabConfig textarea, #tabConfig button')
+          .forEach((el) => { el.disabled = !editable; });
+        $('#fEnabled').disabled = !editable;
+        renderBadges();
+      }
+
+      async function loadConfig() {
+        try {
+          const payload = await api('GET', 'api/config');
+          renderConfig(payload);
+        } catch (err) {
+          showMsg(err.message || '加载配置失败', 'err');
+        }
+      }
+
+      async function saveConfig() {
+        if (!canEdit()) return;
+        const key = $('#fKey').value.trim();
+        const payload = {
+          enabled: $('#fEnabled').checked,
+          resource_enabled: $('#fResource').checked,
+          api_key: key,
+          api_base: $('#fBase').value.trim(),
+          model: $('#fModel').value.trim(),
+          system_prompt: $('#fPrompt').value.trim(),
+          trigger_mode: $('#fTrigger').value,
+          allowed_chats: $('#fChats').value.trim(),
+          max_history: Number($('#fHistory').value),
+          temperature: Number($('#fTemp').value),
+          max_tokens: Number($('#fTokens').value),
+        };
+        if (payload.enabled && !key && !(state.cfg && state.cfg.has_key)) {
+          showMsg('启用前请先填写 DeepSeek API Key', 'err');
+          $('#fKey').focus();
+          return;
+        }
+        if (Number.isNaN(payload.max_history) || Number.isNaN(payload.temperature) || Number.isNaN(payload.max_tokens)) {
+          showMsg('上下文轮数、温度、最大回复长度都需要填写数字', 'err');
+          return;
+        }
+        const btn = $('#saveBtn');
+        btn.disabled = true;
+        btn.textContent = '保存中…';
+        try {
+          const res = await api('PUT', 'api/config', payload);
+          renderConfig(res);
+          showMsg('已保存，立即生效', 'ok');
+        } catch (err) {
+          showMsg(err.message || '保存失败', 'err');
+        } finally {
+          btn.disabled = !canEdit();
+          btn.textContent = '保存配置';
+        }
+      }
+
+      async function testConnection() {
+        if (!canEdit()) return;
+        const btn = $('#testBtn');
+        btn.disabled = true;
+        btn.textContent = '测试中…';
+        showMsg('正在连接 DeepSeek…', '');
+        try {
+          const res = await api('POST', 'api/test', {
+            api_key: $('#fKey').value.trim(),
+            api_base: $('#fBase').value.trim(),
+            model: $('#fModel').value.trim(),
+          });
+          if (res && res.ok) {
+            showMsg(`连接正常（${res.latency_ms}ms，模型 ${res.model}）：${res.reply || '正常'}`, 'ok');
+          } else {
+            showMsg(`连接失败：${(res && res.error) || '未知错误'}`, 'err');
+          }
+        } catch (err) {
+          showMsg(err.message || '测试失败', 'err');
+        } finally {
+          btn.disabled = !canEdit();
+          btn.textContent = '测试连接';
+        }
+      }
+
+      /* ── 对话记录 ── */
+      async function loadChats() {
+        try {
+          const res = await api('GET', 'api/chats');
+          const items = res.items || [];
+          const sel = $('#chatFilter');
+          const current = sel.value;
+          sel.innerHTML = '<option value="">全部群聊 / 私聊</option>' + items.map((c) => {
+            const label = (c.chat_name && c.chat_name !== c.chat_id ? c.chat_name : c.chat_id) + `（${c.count}）`;
+            return `<option value="${esc(c.chat_id)}">${esc(label)}</option>`;
+          }).join('');
+          if (items.some((c) => c.chat_id === current)) sel.value = current;
+        } catch (err) { /* 群列表失败不影响记录列表 */ }
+      }
+
+      function renderLogs(items) {
+        const list = $('#logList');
+        if (!items.length) {
+          list.innerHTML = '<div class="empty">暂无对话记录。去飞书群里 @机器人 提个问题就会出现在这里。</div>';
+          return;
+        }
+        list.innerHTML = items.map((it) => {
+          const failed = Number(it.ok) !== 1;
+          const isP2p = !String(it.chat_id || '').startsWith('oc_');
+          const chatLabel = it.chat_name && it.chat_name !== it.chat_id ? it.chat_name : (it.chat_id || '未知会话');
+          const qTokens = Number(it.prompt_tokens || 0);
+          const aTokens = Number(it.completion_tokens || 0);
+          const secs = (Number(it.latency_ms || 0) / 1000).toFixed(1);
+          return `<article class="log${failed ? ' fail' : ''}">
+            <div class="log-meta">
+              <span class="chip strong">${esc(isP2p ? '私聊' : chatLabel)}</span>
+              <span class="chip">${esc(it.user_name || '未知成员')}</span>
+              <span class="chip">${esc(it.created_at || '')}</span>
+              <span class="chip mono">${esc(it.model || '')}</span>
+              <span class="chip">${secs}s</span>
+              ${failed ? '<span class="badge err"><i></i><span>调用失败</span></span>' : ''}
+            </div>
+            <div class="qa">
+              <div class="qa-row"><span class="qa-tag q">问</span><div class="qa-text">${esc(it.question)}</div></div>
+              <div class="qa-row"><span class="qa-tag a">答</span><div class="qa-text">${esc(it.answer || (failed ? '（无回复）' : ''))}</div></div>
+            </div>
+            ${failed && it.error ? `<div class="log-error">失败原因：${esc(it.error)}</div>` : ''}
+            <div class="log-foot">
+              <span>群 ID：<code>${esc(it.chat_id)}</code></span>
+              <button type="button" class="copy-btn" data-copy="${esc(it.chat_id)}">复制群 ID</button>
+              ${(qTokens || aTokens) ? `<span>tokens：${qTokens} + ${aTokens}</span>` : ''}
+            </div>
+          </article>`;
+        }).join('');
+      }
+
+      async function loadLogs(page = 1) {
+        state.page = page;
+        const list = $('#logList');
+        if (!state.logsLoaded) list.innerHTML = '<div class="empty">加载中…</div>';
+        const params = new URLSearchParams({ page: String(page), page_size: String(state.pageSize) });
+        const chatId = $('#chatFilter').value;
+        const kw = $('#kwInput').value.trim();
+        if (chatId) params.set('chat_id', chatId);
+        if (kw) params.set('kw', kw);
+        try {
+          const res = await api('GET', `api/logs?${params.toString()}`);
+          state.total = res.total || 0;
+          state.logsLoaded = true;
+          renderLogs(res.items || []);
+          const pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+          $('#logSummary').textContent = state.total
+            ? `共 ${state.total} 条问答记录 · 第 ${state.page} / ${pages} 页`
+            : '共 0 条问答记录';
+          $('#pager').hidden = state.total <= state.pageSize;
+          $('#pageInfo').textContent = `${state.page} / ${pages}`;
+          $('#prevBtn').disabled = state.page <= 1;
+          $('#nextBtn').disabled = state.page >= pages;
+        } catch (err) {
+          list.innerHTML = `<div class="empty err">${esc(err.message || '加载失败')}</div>`;
+          $('#logSummary').textContent = '';
+          $('#pager').hidden = true;
+        }
+      }
+
+      function switchTab(tab) {
+        if (state.tab === tab) return;
+        state.tab = tab;
+        $$('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+        $('#tabConfig').hidden = tab !== 'config';
+        $('#tabLogs').hidden = tab !== 'logs';
+        if (tab === 'logs') {
+          if (!state.chatsLoaded) { state.chatsLoaded = true; loadChats(); }
+          loadLogs(1);
+        }
+      }
+
+      $('#tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-tab]');
+        if (btn) switchTab(btn.dataset.tab);
+      });
+      $('#saveBtn').addEventListener('click', saveConfig);
+      $('#testBtn').addEventListener('click', testConnection);
+      $('#refreshBtn').addEventListener('click', () => { loadChats(); loadLogs(state.page); });
+      $('#chatFilter').addEventListener('change', () => loadLogs(1));
+      let kwTimer = null;
+      $('#kwInput').addEventListener('input', () => {
+        if (kwTimer) clearTimeout(kwTimer);
+        kwTimer = setTimeout(() => loadLogs(1), 350);
+      });
+      $('#kwInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { if (kwTimer) clearTimeout(kwTimer); loadLogs(1); }
+      });
+      $('#prevBtn').addEventListener('click', () => { if (state.page > 1) loadLogs(state.page - 1); });
+      $('#nextBtn').addEventListener('click', () => {
+        const pages = Math.max(1, Math.ceil(state.total / state.pageSize));
+        if (state.page < pages) loadLogs(state.page + 1);
+      });
+      $('#logList').addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-copy]');
+        if (!btn) return;
+        const text = btn.getAttribute('data-copy') || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = '已复制';
+          setTimeout(() => { btn.textContent = '复制群 ID'; }, 1600);
+        } catch (err) {
+          window.prompt('复制群 ID', text);
+        }
+      });
+
+      loadConfig();
+    })();
+  </script>
+</body>
+</html>

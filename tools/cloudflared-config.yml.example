@@ -1,0 +1,14 @@
+cloudflared:
+  # 认证凭证。Cloudflare 账号 + 域名 + tunnel 创建后会自动生成
+  # 执行完 `cloudflared tunnel create miaomiao` 后会在 %USERPROFILE%\.cloudflared\ 生成 JSON 凭证
+  credentials-file: ~\.cloudflared\YOUR_TUNNEL_ID.json
+
+tunnel: miaomiao
+
+# 这个 tunnel 叫 miaomiao
+ingress:
+  # 把 try.miaomiao.你的域名（比如 miaomiao.cf 免费域名的子域名）指向 8080
+  - hostname: try.miaomiao.example.com
+    service: http://localhost:8080
+  # 默认规则：没有匹配 hostname 就走这个
+  - service: http_status:404

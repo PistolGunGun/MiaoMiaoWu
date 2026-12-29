@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 闲鱼智能监控：FastAPI + Playwright，监听 127.0.0.1:8000 -->
+<service>
+  <id>MiQiGoofish</id>
+  <name>米奇妙妙屋-闲鱼监控(8000)</name>
+  <description>闲鱼商品监控与 AI 筛选服务，只监听 127.0.0.1:8000</description>
+  <executable>C:\Users\Administrator\Desktop\闲鱼监控\.venv\Scripts\python.exe</executable>
+  <arguments>-m src.app</arguments>
+  <workingdirectory>C:\Users\Administrator\Desktop\闲鱼监控</workingdirectory>
+  <env name="PYTHONIOENCODING" value="utf-8" />
+  <env name="HOME" value="C:\Users\Administrator" />
+  <env name="USERPROFILE" value="C:\Users\Administrator" />
+  <!-- 关键：服务以 LocalSystem 运行，默认 TEMP=C:\WINDOWS\TEMP，Playwright 的 Edge profile
+       建在这里会启动即崩（exitCode=1002），导致每次抓取 0 条。必须指回用户临时目录。 -->
+  <env name="TEMP" value="C:\Users\Administrator\AppData\Local\Temp" />
+  <env name="TMP" value="C:\Users\Administrator\AppData\Local\Temp" />
+  <!-- 服务以 SYSTEM 运行，Edge 在 Session 0 启动即崩（exitCode=1002），改用自带 Chromium。
+       SYSTEM 的 LOCALAPPDATA 不是用户目录，必须显式告诉 Playwright 内核在哪。 -->
+  <env name="BROWSER_CHANNEL" value="chromium" />
+  <env name="PLAYWRIGHT_BROWSERS_PATH" value="C:\Users\Administrator\AppData\Local\ms-playwright" />
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>30 sec</stoptimeout>
+  <logpath>C:\Users\Administrator\Desktop\闲鱼监控\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>
