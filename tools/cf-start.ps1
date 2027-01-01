@@ -17,4 +17,4 @@ Remove-Item $UrlFile -Force -ErrorAction SilentlyContinue
 
 # 启动 cloudflared，前台 run，stdout+stderr 写文件
 # 注意：Out-File 用 utf8 防止中文编码问题
-& $exe tunnel --url http://localhost:8080 --no-autoupdate 2>&1 | Out-File -FilePath $OutFile -Encoding UTF8
+& $exe tunnel --url http://localhost:8080 --no-autoupdate --protocol http2 2>&1 | Out-File -FilePath $OutFile -Encoding UTF8

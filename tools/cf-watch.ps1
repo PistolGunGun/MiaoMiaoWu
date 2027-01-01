@@ -26,7 +26,7 @@ function Get-Cloudflared { Get-Process cloudflared -ErrorAction SilentlyContinue
 function Start-Tunnel {
   if (Test-Path $RunLog) { Remove-Item $RunLog -Force -ErrorAction SilentlyContinue }
 
-  $a = @('tunnel','--url','http://localhost:8080','--no-autoupdate','--logfile',$RunLog)
+  $a = @('tunnel','--url','http://localhost:8080','--no-autoupdate','--protocol','http2','--logfile',$RunLog)
   Start-Process -FilePath $Exe -ArgumentList $a -WindowStyle Hidden | Out-Null
   Start-Sleep -Seconds 5
 

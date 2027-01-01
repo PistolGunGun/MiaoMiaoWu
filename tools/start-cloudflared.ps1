@@ -48,4 +48,4 @@ Write-Host "Tunnel URL 出现后会显示在下面，复制给手机就能访问
 Write-Host "Ctrl+C 可以停止隧道。"
 Write-Host ""
 
-& $exe tunnel --url http://localhost:8080 1>$logFile 2>$errFile
+& $exe tunnel --url http://localhost:8080 --no-autoupdate --protocol http2 1>$logFile 2>$errFile
